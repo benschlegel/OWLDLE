@@ -157,16 +157,7 @@ export default function HelpContent({ setOpen }: Props) {
 						))}
 					</div>
 
-					<Accordion type="single" collapsible>
-						<AccordionItem value="item-1">
-							<AccordionTrigger className="focus-visible:outline-none rounded focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 px-2">
-								Full example
-							</AccordionTrigger>
-							<AccordionContent>
-								<HelpExample />
-							</AccordionContent>
-						</AccordionItem>
-					</Accordion>
+					<HelpExample />
 					<p className="scroll-m-20 text-base tracking-normal">
 						A correct guess will mark the field as green while a wrong one marks it red. Orange means a partial match: for the role cell this means the main
 						role is correct but the sub-role isn't, and for the age cell it means the guessed player isn't the exact same age as the answer, with the arrow
