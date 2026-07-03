@@ -37,9 +37,16 @@ export type DemoCell = {
 const demoCells: DemoCell[] = [
 	{ isLarge: true, bgColor: '#ed8796', color: '#fff', description: 'Player name', text: 'Player name', detailText: '' },
 	{ bgColor: '#f5a97f', color: '#3b3b44', description: 'Country', text: '1', detailText: 'Nationality (represented by flag)' },
-	{ bgColor: '#eed49f', color: '#3b3b44', description: 'Role', text: '2', detailText: 'Role (Support, Damage or Tank)' },
-	{ bgColor: '#a6da95', color: '#3b3b44', description: 'Region', text: '3', detailText: 'Region (Atlantic or Pacific Division)' },
-	{ bgColor: '#8aadf4', color: '#3b3b44', description: 'Team', text: '4', detailText: 'Team (represented by logo)' },
+	{ bgColor: '#eed49f', color: '#3b3b44', description: 'Role', text: '2', detailText: 'Role (Main/Flex Support, Hitscan/FlexDPS or Tank)' },
+	{
+		bgColor: '#a6da95',
+		color: '#fff',
+		description: 'Age',
+		text: '3',
+		detailText: 'Age of the guessed player, with an arrow showing if the answer is older (↑) or younger (↓)',
+	},
+	{ bgColor: '#8aadf4', color: '#3b3b44', description: 'Region', text: '4', detailText: 'Region (Atlantic or Pacific Division)' },
+	{ bgColor: '#74c7ec', color: '#3b3b44', description: 'Team', text: '5', detailText: 'Team (represented by logo)' },
 ];
 
 const hotkeys = [
@@ -135,13 +142,13 @@ export default function HelpContent({ setOpen }: Props) {
 							<h2 className="font-owl">Guesses</h2>
 						</div>
 						<p className="scroll-m-20 text-base tracking-normal mb-3 mt-5">This is what a row looks like after you made a guess:</p>
-						<div className="flex flex-row sm:gap-2 gap-1 w-full md:w-[60%]">
+						<div className="flex flex-row sm:gap-2 gap-1 w-full md:w-[80%]">
 							{demoCells.map((cell) => (
 								<CustomCell cellData={cell} key={cell.text} />
 							))}
 						</div>
 					</div>
-					<div className="grid grid-cols-2 grid-rows-2 gap-3 mt-2">
+					<div className="grid grid-cols-2 gap-3 mt-2">
 						{demoCells.slice(1).map((cell) => (
 							<div key={cell.text} className="flex gap-4 items-center sm:col-span-1 col-span-2">
 								<CustomCell id={`detail-${cell.text}`} cellData={cell} ignoreTabIndex isSmall />
@@ -161,7 +168,9 @@ export default function HelpContent({ setOpen }: Props) {
 						</AccordionItem>
 					</Accordion>
 					<p className="scroll-m-20 text-base tracking-normal">
-						A correct guess will mark the field as green while a wrong one marks it red. Use this information when making your next guess.
+						A correct guess will mark the field as green while a wrong one marks it red. Orange means a partial match: for the role cell this means the main
+						role is correct but the sub-role isn't, and for the age cell it means the guessed player isn't the exact same age as the answer, with the arrow
+						showing whether the answer is older (↑) or younger (↓). Use this information when making your next guess.
 					</p>
 					{/* Tips section */}
 					<div>

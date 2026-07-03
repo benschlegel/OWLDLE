@@ -38,13 +38,13 @@ export default function CustomCell({ cellData, id, ignoreTabIndex, isSmall, debo
 					{!isSmall ? (
 						<button
 							{...ButtonProps}
-							className={`sm:w-[3.7rem] w-[3rem] sm:h-[3.7rem] h-[3rem] rounded-sm flex items-center justify-center p-2 ${cellData.isLarge && 'flex-1'} text-opacity-85 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-default`}>
+							className={`sm:w-[3.7rem] w-[3rem] sm:h-[3.7rem] h-[3rem] rounded-sm flex items-center justify-center p-2 ${cellData.isLarge ? 'flex-1' : 'shrink-0'} text-opacity-85 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-default`}>
 							{ButtonContent}
 						</button>
 					) : (
 						<button
 							{...ButtonProps}
-							className={`w-[2.5rem] h-[2.5rem] sm:w-[3rem] sm:h-[3rem] rounded-sm flex items-center justify-center p-2 ${cellData.isLarge && 'flex-1'} text-opacity-85 cursor-default`}>
+							className={`w-[2.5rem] h-[2.5rem] sm:w-[3rem] sm:h-[3rem] rounded-sm flex items-center justify-center p-2 ${cellData.isLarge ? 'flex-1' : 'shrink-0'} text-opacity-85 cursor-default`}>
 							{ButtonContent}
 						</button>
 					)}
