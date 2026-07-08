@@ -21,6 +21,15 @@ type Props = {
 	dismissDelay?: number;
 	/** Per-row delay (s) applied to the flip-in animation, so parent can stagger rows top-to-bottom. */
 	flipInDelay?: number;
+	/**
+	 * When set (history replays), the OWCS-only age cell animates its width in/out. Off (default) for main game
+	 */
+	animateLayout?: boolean;
+	/**
+	 * Whether the age column should be shown. Defaults to true. History replays pass false for
+	 * old logs.
+	 */
+	showAge?: boolean;
 };
 
 type AnimationMode = 'none' | 'flip-in' | 'flip-out';
@@ -84,7 +93,7 @@ const mobileOwcsCellSize = '44px';
 
 // How many characters until smaller font gets used
 const fontBreakpoint = 7;
-export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInDelay }: Props) {
+export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInDelay, animateLayout = false, showAge = true }: Props) {
 	const useSmallerFont = data && data.player.name.length > 7;
 	const [dataset, _] = useContext(DatasetContext);
 	let useAtlanticPacificImage = false;
@@ -93,6 +102,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInD
 	}
 
 	const isOwcs = isOwcsDataset(dataset.dataset);
+	const showAgeColumn = isOwcs && showAge;
 	// OWCS rows have one extra cell, shrink on mobile to fit
 	// const owcsCellSize = isOwcs ? `size-[${mobileOwcsCellSize}]` : undefined;
 	const owcsCellSize = isOwcs ? `size-[44px]` : undefined;
@@ -144,7 +154,8 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInD
 	let animationMode: AnimationMode = 'none';
 	if (isDismissing && data !== undefined && !prefersReducedMotion) {
 		animationMode = 'flip-out';
-	} else if (flippedIn) {
+	} else if (flippedIn && data !== undefined) {
+		// Only flip in if theres data to reveal.
 		animationMode = 'flip-in';
 	}
 
@@ -199,11 +210,29 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInD
 					<RoleCell role={data?.player.role} subRole={data?.player.subRole} />
 				</GameCell>
 			</FlipCard>
-			{/* Age (OWCS only) */}
-			{isOwcs && (
-				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
-					<AgeCell hasGuess={data !== undefined} dateBorn={data?.player.dateBorn} ageComparison={data?.guessResult.ageComparison} className={owcsCellSize} />
-				</FlipCard>
+			{/* Age cell. In replays the cell lives inside a plain div whose width/margin read the
+			    animated --age-w / --age-ml custom properties (set on the stable grid container). */}
+			{animateLayout ? (
+				// bg-secondary/rounded-sm make the wrapper itself look like an empty cell, so while it
+				// collapses (after the FlipCard unmounts) a grey cell shrinks smoothly
+				<div className="shrink-0 overflow-hidden rounded-sm bg-secondary" style={{ width: 'var(--age-w)', marginLeft: 'var(--age-ml)' }}>
+					{showAgeColumn && (
+						<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
+							<AgeCell
+								hasGuess={data !== undefined}
+								dateBorn={data?.player.dateBorn}
+								ageComparison={data?.guessResult.ageComparison}
+								className={owcsCellSize}
+							/>
+						</FlipCard>
+					)}
+				</div>
+			) : (
+				showAgeColumn && (
+					<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
+						<AgeCell hasGuess={data !== undefined} dateBorn={data?.player.dateBorn} ageComparison={data?.guessResult.ageComparison} className={owcsCellSize} />
+					</FlipCard>
+				)
 			)}
 			{/* Region */}
 			{!isOwcs ? (

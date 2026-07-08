@@ -163,7 +163,7 @@ export async function getRandomGame(dataset?: Dataset): Promise<HistoryRandomGam
 	// Resolve guessed players against the game's OWN roster (the `players` doc for this exact dataset
 	// key, including archived stages) — the stored `player.id` is a positional index into that roster,
 	// so this is the reliable source of truth for each guess's attributes.
-	type RosterPlayer = { id: number; name: string; country: string; role: string; region: string | null; team: string };
+	type RosterPlayer = { id: number; name: string; country: string; role: string; region: string | null; team: string; subRole?: string; dateBorn?: string };
 	const rosterDoc =
 		// biome-ignore lint/suspicious/noExplicitAny: stage keys (`-stageN`) are outside the Dataset enum
 		((await playerCollection.findOne({ _id: doc.dataset } as any)) as { players?: RosterPlayer[] } | null) ??
@@ -189,6 +189,9 @@ export async function getRandomGame(dataset?: Dataset): Promise<HistoryRandomGam
 					role: resolved?.role ?? '',
 					region: resolved?.region ?? null,
 					team: resolved?.team ?? '',
+					// biome-ignore lint/suspicious/noExplicitAny: roster subRole is a plain string from mongo
+					subRole: (resolved?.subRole as any) ?? undefined,
+					dateBorn: resolved?.dateBorn ?? undefined,
 				},
 			};
 		}),

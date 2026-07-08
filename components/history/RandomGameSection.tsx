@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { ChevronDown, Dices } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import GameLogGrid from '@/components/history/GameLogGrid';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,10 +23,12 @@ function formatDateTime(iso: string): string {
 export default function RandomGameSection() {
 	const [mode, setMode] = useState<string>('all');
 	const [modeOpen, setModeOpen] = useState(false);
+	// Whether the layout has the age column or not
+	const [wide, setWide] = useState(false);
 	const { current, reroll } = useRandomGame(mode);
 
-	const modeLabel = mode === 'all' ? 'All modes' : getDataset(mode as Dataset)?.formattedName ?? mode;
-	const currentDatasetName = current ? getDataset(baseDataset(current.datasetKey) as Dataset)?.formattedName ?? current.datasetKey : '';
+	const modeLabel = mode === 'all' ? 'All modes' : (getDataset(mode as Dataset)?.formattedName ?? mode);
+	const currentDatasetName = current ? (getDataset(baseDataset(current.datasetKey) as Dataset)?.formattedName ?? current.datasetKey) : '';
 
 	function selectMode(value: string) {
 		setMode(value);
@@ -78,21 +80,25 @@ export default function RandomGameSection() {
 				</Popover>
 			</div>
 
-			{current && (
-				<Card className="w-full max-w-lg mx-auto">
-					<CardContent className="grid grid-cols-2 gap-x-4 gap-y-2 p-4 text-sm sm:grid-cols-2">
-						<InfoItem label="Dataset" value={currentDatasetName} />
-						<InfoItem label="Answer" value={current.answer} isRightAligned />
-					</CardContent>
-				</Card>
-			)}
+			{/*
+			 * Replay block. Width tracks the on-screen layout: max-w-lg for OWL, sm:max-w-xl for OWCS (transitions with animation).
+			 */}
+			<div
+				className={cn(
+					'flex flex-col sm:gap-4 gap-1 -mx-2 w-[calc(100%+1rem)] sm:mx-auto sm:w-full transition-[max-width] duration-300 ease-out',
+					wide ? 'sm:max-w-xl' : 'max-w-lg'
+				)}>
+				{current && (
+					<Card className="w-full">
+						<CardContent className="grid grid-cols-2 gap-x-4 gap-y-2 p-4 text-sm sm:grid-cols-2">
+							<InfoItem label="Dataset" value={currentDatasetName} />
+							<InfoItem label="Answer" value={current.answer} isRightAligned />
+						</CardContent>
+					</Card>
+				)}
 
-			{/* Cap the grid width to match main game layout (max-w-lg, centered). */}
-			<div className="w-full max-w-lg mx-auto">
-				<GameLogGrid game={current} />
-			</div>
+				<GameLogGrid game={current} onLayoutChange={setWide} />
 
-			<div className="max-w-lg mx-auto w-full">
 				<Button
 					type="button"
 					onClick={reroll}
@@ -102,16 +108,16 @@ export default function RandomGameSection() {
 					Reroll
 					<Kbd>r</Kbd>
 				</Button>
-			</div>
 
-			{current && (
-				<Card className="w-full max-w-lg mx-auto">
-					<CardContent className="grid grid-cols-2 gap-x-4 gap-y-2 p-4 text-sm sm:grid-cols-2">
-						<InfoItem label="Iteration" value={`#${current.iteration}`} />
-						<InfoItem label="Finished" value={formatDateTime(current.finishedAt)} isRightAligned />
-					</CardContent>
-				</Card>
-			)}
+				{current && (
+					<Card className="w-full">
+						<CardContent className="grid grid-cols-2 gap-x-4 gap-y-2 p-4 text-sm sm:grid-cols-2">
+							<InfoItem label="Iteration" value={`#${current.iteration}`} />
+							<InfoItem label="Finished" value={formatDateTime(current.finishedAt)} isRightAligned />
+						</CardContent>
+					</Card>
+				)}
+			</div>
 		</div>
 	);
 }

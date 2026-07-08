@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { type Dataset, datasetSchema } from '@/data/datasets';
+import type { SubRole } from '@/types/players';
 import type { GuessResponse } from '@/types/server';
 import type { GuessBucket, StageOption } from '@/types/statistics';
 
@@ -45,6 +46,10 @@ export type HistoryRandomPlayer = {
 	role: string;
 	region: string | null;
 	team: string;
+	/** Sub-role (only for datasets that include it, e.g. OWCS). */
+	subRole?: SubRole;
+	/** ISO "YYYY-MM-DD" birth date (only for OWCS players whose age is known). */
+	dateBorn?: string;
 };
 
 /** A single randomly-sampled past game (one player's playthrough) from any dataset. */

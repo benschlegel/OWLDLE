@@ -4,6 +4,19 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Animatable custom properties for history replay age-column morph. Registering them as
+   <length> lets the value transition */
+@property --age-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --age-ml {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
