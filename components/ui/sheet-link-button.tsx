@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface SheetLinkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -8,12 +8,16 @@ interface SheetLinkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElem
 	href?: string;
 	isExternal?: boolean;
 	active?: boolean;
+	isNew?: boolean;
 }
 
-export function SheetLinkButton({ text, href, isExternal, active, className, onClick, ...props }: SheetLinkButtonProps) {
+export function SheetLinkButton({ text, href, isExternal, active, isNew, className, onClick, ...props }: SheetLinkButtonProps) {
 	const inner = (
 		<>
-			<span className={cn('flex-1 text-left group-hover:text-primary-foreground', active && 'text-primary-foreground')}>{text}</span>
+			<span className={cn('flex-1 flex items-center text-left group-hover:text-primary-foreground', active && 'text-primary-foreground')}>
+				{text}
+				{isNew && <span className="ml-2 opacity-80 sm:text-[11px] text-[10px] font-bold text-primary-foreground leading-none tracking-normal">New</span>}
+			</span>
 			<ChevronRight className={cn('size-5 text-foreground group-hover:text-primary-foreground', active && 'text-primary-foreground')} />
 		</>
 	);

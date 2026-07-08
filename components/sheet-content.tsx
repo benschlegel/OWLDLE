@@ -1,27 +1,28 @@
 'use client';
+import { DownloadIcon, SettingsIcon } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback } from 'react';
 import { DISCORD_LINK, TWITTER_LINK } from '@/components/game-container/nav-bar';
 import { DONATION_LINK, GITHUB_LINK, SocialPopoverContent } from '@/components/landing-page/socials';
+import { usePWA } from '@/components/pwa-provider';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { DrawerClose, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
-import { DrawerClose, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
 import { SheetLinkButton } from '@/components/ui/sheet-link-button';
 import {
 	DEFAULT_OWCS_DATASET_NAME,
 	ENDLESS_PATHNAME,
-	OWCS_PATHNAME,
-	OWL_PATHNAME,
-	OWL_DATASETS_REVERSED,
-	OWCS_DATASETS_REVERSED,
 	HISTORY_PATHNAME,
+	OWCS_DATASETS_REVERSED,
+	OWCS_PATHNAME,
+	OWL_DATASETS_REVERSED,
+	OWL_PATHNAME,
 	STATISTICS_PATHNAME,
 } from '@/data/datasets';
 import { useDialogState } from '@/hooks/use-dialog-param';
-import { DownloadIcon, SettingsIcon } from 'lucide-react';
-import { useCallback } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { usePWA } from '@/components/pwa-provider';
+import { cn } from '@/lib/utils';
 
 const GLOBAL_STATISTICS_PATHNAME = `${STATISTICS_PATHNAME}/global`;
 
@@ -166,7 +167,12 @@ export default function HamburgerSheetContent({ setSheetOpen }: Props) {
 								</AccordionContent>
 							</AccordionItem>
 							<AccordionItem value="statistics" className="border-none px-2">
-								<AccordionTrigger className={triggerClass}>Statistics</AccordionTrigger>
+								<AccordionTrigger className={cn(triggerClass, 'group cursor-pointer hover:no-underline!')}>
+									<span className="flex items-center">
+										<span className="group-hover:underline">Statistics</span>
+										<span className="ml-2 opacity-80 sm:text-[11px] text-[10px] font-bold text-primary-foreground leading-none tracking-normal">New</span>
+									</span>
+								</AccordionTrigger>
 								<AccordionContent>
 									<div className="flex flex-col">
 										<SheetLinkButton
@@ -193,6 +199,7 @@ export default function HamburgerSheetContent({ setSheetOpen }: Props) {
 							className="font-owl text-foreground opacity-90 px-2 sm:text-lg text-base"
 							onClick={() => setSheetOpen(false)}
 							active={isActiveHistory}
+							isNew
 						/>
 					</div>
 				</div>
