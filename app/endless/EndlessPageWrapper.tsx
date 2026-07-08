@@ -31,7 +31,7 @@ export default function EndlessPageWrapper() {
 
 	return (
 		<DatasetContext.Provider value={datasetContextValue}>
-			<div className={`relative animate-in fade-in duration-300 ${isOwcs ? 'sm:w-[36rem] sm:-mx-8' : ''}`}>
+			<div className={`relative animate-in fade-in duration-300 w-full max-w-lg mx-auto ${isOwcs ? 'sm:max-w-xl' : ''}`}>
 				<EndlessGameHeader
 					topLabel={<EndlessHeaderBadge />}
 					modeLabel={modeLabel}

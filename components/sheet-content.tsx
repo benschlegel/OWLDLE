@@ -7,17 +7,30 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator';
 import { DrawerClose, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
 import { SheetLinkButton } from '@/components/ui/sheet-link-button';
-import { DEFAULT_OWCS_DATASET_NAME, ENDLESS_PATHNAME, OWCS_PATHNAME, OWL_PATHNAME, OWL_DATASETS_REVERSED, OWCS_DATASETS_REVERSED } from '@/data/datasets';
+import {
+	DEFAULT_OWCS_DATASET_NAME,
+	ENDLESS_PATHNAME,
+	OWCS_PATHNAME,
+	OWL_PATHNAME,
+	OWL_DATASETS_REVERSED,
+	OWCS_DATASETS_REVERSED,
+	HISTORY_PATHNAME,
+	STATISTICS_PATHNAME,
+} from '@/data/datasets';
 import { useDialogState } from '@/hooks/use-dialog-param';
 import { DownloadIcon, SettingsIcon } from 'lucide-react';
 import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { usePWA } from '@/components/pwa-provider';
 
+const GLOBAL_STATISTICS_PATHNAME = `${STATISTICS_PATHNAME}/global`;
+
 const PATHNAME_TO_ACCORDION: Record<string, string> = {
 	[OWL_PATHNAME]: 'owl',
 	[OWCS_PATHNAME]: 'owcs',
 	[ENDLESS_PATHNAME]: 'endless',
+	[STATISTICS_PATHNAME]: 'statistics',
+	[GLOBAL_STATISTICS_PATHNAME]: 'statistics',
 };
 
 const triggerClass =
@@ -35,6 +48,9 @@ export default function HamburgerSheetContent({ setSheetOpen }: Props) {
 	const owcsSeason = searchParams.get('season');
 	const activeOwcsDataset = pathname === OWCS_PATHNAME ? (owcsSeason ? `owcs-${owcsSeason}` : DEFAULT_OWCS_DATASET_NAME) : '';
 	const endlessSeason = searchParams.get('season');
+	const isActiveStatistics = pathname.startsWith(STATISTICS_PATHNAME) && !pathname.includes('/global');
+	const isActiveGlobalStatistics = pathname.startsWith(GLOBAL_STATISTICS_PATHNAME);
+	const isActiveHistory = pathname === HISTORY_PATHNAME;
 	const activeEndlessDataset =
 		pathname === ENDLESS_PATHNAME
 			? (searchParams.get('mode') ?? 'owcs') === 'owcs'
@@ -124,7 +140,6 @@ export default function HamburgerSheetContent({ setSheetOpen }: Props) {
 							<AccordionItem value="endless" className="border-none px-2">
 								<AccordionTrigger className={triggerClass}>Endless Mode</AccordionTrigger>
 								<AccordionContent>
-									<Separator className="mb-2" />
 									<div className="flex flex-col">
 										<p className="text-xs font-owl text-muted-foreground mb-1 ml-1">Overwatch League</p>
 										{OWL_DATASETS_REVERSED.map((dataset) => (
@@ -150,12 +165,34 @@ export default function HamburgerSheetContent({ setSheetOpen }: Props) {
 									</div>
 								</AccordionContent>
 							</AccordionItem>
+							<AccordionItem value="statistics" className="border-none px-2">
+								<AccordionTrigger className={triggerClass}>Statistics</AccordionTrigger>
+								<AccordionContent>
+									<div className="flex flex-col">
+										<SheetLinkButton
+											text="Statistics"
+											href="/statistics"
+											className="font-mono font-semibold text-foreground sm:py-2.5"
+											onClick={() => setSheetOpen(false)}
+											active={isActiveStatistics}
+										/>
+										<SheetLinkButton
+											text="Global Metrics"
+											href="/statistics/global"
+											className="font-mono font-semibold text-foreground sm:py-2.5"
+											onClick={() => setSheetOpen(false)}
+											active={isActiveGlobalStatistics}
+										/>
+									</div>
+								</AccordionContent>
+							</AccordionItem>
 						</Accordion>
 						<SheetLinkButton
-							text="Statistics"
-							href="/statistics"
+							text="History"
+							href="/history"
 							className="font-owl text-foreground opacity-90 px-2 sm:text-lg text-base"
 							onClick={() => setSheetOpen(false)}
+							active={isActiveHistory}
 						/>
 					</div>
 				</div>
@@ -193,7 +230,10 @@ export default function HamburgerSheetContent({ setSheetOpen }: Props) {
 						Install App
 					</Button>
 				)}
-				<Button variant={'outline'} className="h-auto py-1.5 gap-1" onClick={onSettingsClick}>
+				<Button
+					variant={'outline'}
+					className="h-auto py-1.5 gap-1 border-primary-foreground text-primary-foreground hover:bg-primary-foreground/40"
+					onClick={onSettingsClick}>
 					<SettingsIcon className="size-4" />
 					Settings
 				</Button>

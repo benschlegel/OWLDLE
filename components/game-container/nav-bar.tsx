@@ -19,7 +19,9 @@ import {
 	OWCS_PATHNAME,
 	OWL_DATASETS_REVERSED,
 	OWL_PATHNAME,
+	STATISTICS_GLOBAL_PATHNAME,
 	STATISTICS_PATHNAME,
+	HISTORY_PATHNAME,
 } from '@/data/datasets';
 import { useDialogState } from '@/hooks/use-dialog-param';
 import { ALLOWED_PATHS, LAST_GAME_COOKIE } from '@/lib/navigation';
@@ -30,6 +32,11 @@ import { useSettings } from '@/store/settings-store';
 export const TWITTER_LINK = 'https://x.com/owldle';
 export const DISCORD_LINK = 'https://discord.gg/URFyM3kg7S';
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+
+const STATISTICS_PAGES = [
+	{ dataset: 'overview', formattedName: 'Statistics' },
+	{ dataset: 'global', formattedName: 'Global Metrics' },
+];
 
 const skewStyle = (skewRight: boolean) => ({ transform: `skewX(${skewRight ? '' : '-'}12deg)` });
 
@@ -128,6 +135,22 @@ export function Navbar() {
 		[router, pathname]
 	);
 
+	const handleStatisticsSelect = useCallback(
+		(value: string) => {
+			const target = value === 'global' ? STATISTICS_GLOBAL_PATHNAME : STATISTICS_PATHNAME;
+			const isSamePath = pathname === target;
+			viewTransition(() => {
+				if (isSamePath) {
+					window.history.pushState(null, '', target);
+					router.refresh();
+				} else {
+					router.push(target);
+				}
+			});
+		},
+		[router, pathname]
+	);
+
 	return (
 		<Drawer direction="right" open={sheetOpen} onOpenChange={setSheetOpen}>
 			<nav className="sticky z-20 relaxed top-0 flex items-center justify-between bg-card shadow-sm">
@@ -150,8 +173,9 @@ export function Navbar() {
 									prefetchRoute={OWL_PATHNAME}
 									getHref={(dataset) => `${OWL_PATHNAME}?season=${dataset.slice('season'.length)}`}
 									className={'2xl:ml-0 2xl:pl-5 -ml-1.5 pl-6'}>
-									<span className="2xl:block hidden">Overwatch League</span>
-									<span className="2xl:hidden block">OWL</span>
+									{/* <span className="2xl:block hidden">Overwatch League</span>
+									<span className="2xl:hidden block">OWL</span> */}
+									<span>OWL</span>
 								</NavSelect>
 								<NavSelect
 									label="Champion Series"
@@ -176,10 +200,19 @@ export function Navbar() {
 									{/* <span className="2xl:hidden block">Endless</span> */}
 									<span className="">Endless</span>
 								</NavSelect>
+								<NavSelect
+									items={STATISTICS_PAGES}
+									onValueChange={handleStatisticsSelect}
+									value={pathname === STATISTICS_GLOBAL_PATHNAME ? 'global' : pathname === STATISTICS_PATHNAME ? 'overview' : ''}
+									highlight={pathname.startsWith(STATISTICS_PATHNAME)}
+									prefetchRoute={STATISTICS_PATHNAME}
+									className="hidden navbar-hidden:flex w-full">
+									Statistics
+								</NavSelect>
 							</NavigationMenuList>
 						</NavigationMenu>
-						<NavButton className="hidden navbar-hidden:flex" href={STATISTICS_PATHNAME} highlight={pathname === STATISTICS_PATHNAME}>
-							Statistics
+						<NavButton href={HISTORY_PATHNAME} highlight={pathname === HISTORY_PATHNAME} className="hidden navbar-hidden:flex h-full py-0 px-4">
+							History
 						</NavButton>
 					</div>
 				</div>
@@ -241,9 +274,9 @@ export function Navbar() {
 						Donate
 					</NavButton>
 
-					{/* Settings button */}
-					<NavButton isRightSkewed className="-mr-2 pr-6 hidden navbar-hidden:flex" onClick={() => setSettingsOpen(true)}>
-						<SettingsIcon className="size-5" />
+					{/* Sidebar button */}
+					<NavButton isRightSkewed className="-mr-2 pr-6 hidden navbar-hidden:flex" onClick={() => setSheetOpen(true)}>
+						<MenuIcon className="size-5" />
 					</NavButton>
 
 					{/* desktop overflow hamburger menu */}

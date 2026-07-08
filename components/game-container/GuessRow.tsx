@@ -19,6 +19,8 @@ type Props = {
 	data?: RowData;
 	isDismissing?: boolean;
 	dismissDelay?: number;
+	/** Per-row delay (s) applied to the flip-in animation, so parent can stagger rows top-to-bottom. */
+	flipInDelay?: number;
 };
 
 type AnimationMode = 'none' | 'flip-in' | 'flip-out';
@@ -41,11 +43,13 @@ function FlipCard({
 	children,
 	animationMode,
 	dismissDelay = 0,
+	flipInDelay,
 	className,
 }: {
 	children: React.ReactNode;
 	animationMode: AnimationMode;
 	dismissDelay?: number;
+	flipInDelay?: number;
 	className?: string;
 }) {
 	if (animationMode === 'none') {
@@ -60,7 +64,10 @@ function FlipCard({
 				className="grid w-full h-full"
 				style={{ transformStyle: 'preserve-3d' }}
 				transition={
-					animationMode === 'flip-in' ? { type: 'spring', stiffness: 100, damping: 15 } : { type: 'tween', duration: 0.4, ease: 'easeIn', delay: dismissDelay }
+					animationMode === 'flip-in'
+						? // Only set an explicit per-cell delay when a caller drives it (base game vs game log).
+							{ type: 'spring', stiffness: 100, damping: 15, ...(flipInDelay !== undefined ? { delay: flipInDelay } : {}) }
+						: { type: 'tween', duration: 0.4, ease: 'easeIn', delay: dismissDelay }
 				}>
 				{/* Front (empty placeholder), stacked behind back via grid */}
 				<div aria-hidden className="[grid-area:1/1] bg-secondary rounded-sm" style={{ backfaceVisibility: 'hidden' }} />
@@ -77,7 +84,7 @@ const mobileOwcsCellSize = '44px';
 
 // How many characters until smaller font gets used
 const fontBreakpoint = 7;
-export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props) {
+export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInDelay }: Props) {
 	const useSmallerFont = data && data.player.name.length > 7;
 	const [dataset, _] = useContext(DatasetContext);
 	let useAtlanticPacificImage = false;
@@ -158,7 +165,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props
 	return (
 		<RowComponent className={`flex flex-row sm:gap-2 gap-1 w-full sm:h-[3.7rem] ${isOwcs ? `h-[44px]` : 'h-12'} transition-colors`} {...rowMotionProps}>
 			{/* Player name */}
-			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} className="flex-1">
+			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay} className="flex-1">
 				<GameCell
 					isLarge
 					cellState={toCellState(data?.guessResult.isNameCorrect)}
@@ -173,7 +180,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props
 				</GameCell>
 			</FlipCard>
 			{/* Country */}
-			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay}>
+			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 				<GameCell
 					cellState={toCellState(data?.guessResult.isCountryCorrect)}
 					tooltipDescription="Country"
@@ -183,7 +190,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props
 				</GameCell>
 			</FlipCard>
 			{/* Role */}
-			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay}>
+			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 				<GameCell
 					cellState={data?.guessResult.roleMatch ?? toCellState(data?.guessResult.isRoleCorrect)}
 					tooltipDescription="Role"
@@ -194,13 +201,13 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props
 			</FlipCard>
 			{/* Age (OWCS only) */}
 			{isOwcs && (
-				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay}>
+				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 					<AgeCell hasGuess={data !== undefined} dateBorn={data?.player.dateBorn} ageComparison={data?.guessResult.ageComparison} className={owcsCellSize} />
 				</FlipCard>
 			)}
 			{/* Region */}
 			{!isOwcs ? (
-				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay}>
+				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 					<GameCell
 						cellState={toCellState(data?.guessResult.isRegionCorrect)}
 						tooltipDescription="Region"
@@ -214,7 +221,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props
 					</GameCell>
 				</FlipCard>
 			) : (
-				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay}>
+				<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 					<GameCell
 						cellState={toCellState(data?.guessResult.isRegionCorrect)}
 						tooltipDescription="Region"
@@ -229,7 +236,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0 }: Props
 				</FlipCard>
 			)}
 			{/* Team */}
-			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay}>
+			<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 				<GameCell cellState={toCellState(data?.guessResult.isTeamCorrect)} tooltipDescription="Team" tooltipValue={teamDisplayName} className={owcsCellSize}>
 					<TeamLogo teamName={data?.player.team} />
 				</GameCell>

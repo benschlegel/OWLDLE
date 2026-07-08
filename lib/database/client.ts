@@ -46,6 +46,7 @@ export const answerCollection = database.collection<DbAnswerFull>(answerCollecti
 export const backlogCollection = database.collection<DbFormattedPlayers>(backlogCollectionName);
 export const feedbackCollection = database.collection<DbFeedback>(feedbackID);
 export const gameLogCollection = database.collection<DbLoggedGame>(gameLogs);
+gameLogCollection.createIndex({ dataset: 1, finishedAt: 1 });
 
 export const iterationCollection = database.collection<DbIteration>(iterationsId);
 iterationCollection.createIndex({ iteration: 1, dataset: 1 }, { unique: true });
@@ -55,3 +56,26 @@ endlessLogCollection.createIndex({ dataset: 1, name: 1, streakLength: -1 });
 
 export const gameStatsCollection = database.collection<DbGameStats>('game_stats');
 gameStatsCollection.createIndex({ dataset: 1, iteration: 1 }, { unique: true });
+
+/** True when the active database is the dev one (i.e. not running in production). */
+export const usesDevDatabase = useDevDatabase;
+
+/** Collections used by the statistics aggregation. Always reads from the production database,
+ *  even in dev mode. */
+const prodDatabase = dbClient.db(PROD_NAME);
+const prodGameLogCollection = prodDatabase.collection<DbLoggedGame>(gameLogs);
+const prodIterationCollection = prodDatabase.collection<DbIteration>(iterationsId);
+const prodAnswerCollection = prodDatabase.collection<DbAnswerFull>(answerCollectionName);
+const prodPlayerCollection = prodDatabase.collection<DbFormattedPlayers>(playerCollectionName);
+
+export function getStatisticsCollections() {
+	if (useDevDatabase) {
+		return {
+			gameLogCollection: prodGameLogCollection,
+			iterationCollection: prodIterationCollection,
+			answerCollection: prodAnswerCollection,
+			playerCollection: prodPlayerCollection,
+		};
+	}
+	return { gameLogCollection, iterationCollection, answerCollection, playerCollection };
+}
