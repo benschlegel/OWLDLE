@@ -133,19 +133,19 @@ describe('age comparison emoji (OWCS)', () => {
 	const firstRow = (result: string) => result.split('\n')[1];
 
 	test('equal age → 🟩 appended for OWCS', () => {
-		expect(firstRow(formatResult(owcsConfig({ ...base, ageComparison: 'equal' })))).toBe('🟥🟩🟥🟥🟩');
+		expect(firstRow(formatResult(owcsConfig({ ...base, ageComparison: 'equal' })))).toBe('🟥🟩🟩🟥🟥');
 	});
 
 	test('higher age → 🟧 appended for OWCS', () => {
-		expect(firstRow(formatResult(owcsConfig({ ...base, ageComparison: 'higher' })))).toBe('🟥🟩🟥🟥🟧');
+		expect(firstRow(formatResult(owcsConfig({ ...base, ageComparison: 'higher' })))).toBe('🟥🟩🟧🟥🟥');
 	});
 
 	test('lower age → 🟧 appended for OWCS', () => {
-		expect(firstRow(formatResult(owcsConfig({ ...base, ageComparison: 'lower' })))).toBe('🟥🟩🟥🟥🟧');
+		expect(firstRow(formatResult(owcsConfig({ ...base, ageComparison: 'lower' })))).toBe('🟥🟩🟧🟥🟥');
 	});
 
 	test('unknown age → ❓ appended for OWCS', () => {
-		expect(firstRow(formatResult(owcsConfig({ ...base })))).toBe('🟥🟩🟥🟥❓');
+		expect(firstRow(formatResult(owcsConfig({ ...base })))).toBe('🟥🟩❓🟥🟥');
 	});
 
 	test('no age column for non-OWCS dataset', () => {

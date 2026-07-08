@@ -79,8 +79,6 @@ function getEmojRow(guess: GuessResponse, dataset?: Dataset) {
 	let row = '';
 	row += getEmojiCell(guess.isCountryCorrect);
 	row += guess.roleMatch === 'partial' ? '🟧' : getEmojiCell(guess.isRoleCorrect);
-	row += getEmojiCell(guess.isRegionCorrect);
-	row += getEmojiCell(guess.isTeamCorrect);
 	if (isOwcs) {
 		if (guess.ageComparison === 'equal') {
 			row += '🟩';
@@ -90,6 +88,8 @@ function getEmojRow(guess: GuessResponse, dataset?: Dataset) {
 			row += '❓';
 		}
 	}
+	row += getEmojiCell(guess.isRegionCorrect);
+	row += getEmojiCell(guess.isTeamCorrect);
 	return row;
 }
 
