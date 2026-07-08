@@ -1,7 +1,7 @@
 'use client';
 
 import { NavigationMenu as NavigationMenuPrimitive } from '@base-ui/react/navigation-menu';
-import { Check, Home, MenuIcon, SettingsIcon } from 'lucide-react';
+import { Check, Home, MenuIcon } from 'lucide-react';
 import Link from 'next/link';
 // import { ALLOWED_PATHS, LAST_GAME_COOKIE } from '@/proxy';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -15,13 +15,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import {
 	DEFAULT_OWCS_DATASET_NAME,
 	ENDLESS_PATHNAME,
+	HISTORY_PATHNAME,
 	OWCS_DATASETS_REVERSED,
 	OWCS_PATHNAME,
 	OWL_DATASETS_REVERSED,
 	OWL_PATHNAME,
 	STATISTICS_GLOBAL_PATHNAME,
 	STATISTICS_PATHNAME,
-	HISTORY_PATHNAME,
 } from '@/data/datasets';
 import { useDialogState } from '@/hooks/use-dialog-param';
 import { ALLOWED_PATHS, LAST_GAME_COOKIE } from '@/lib/navigation';
@@ -183,7 +183,6 @@ export function Navbar() {
 									onValueChange={handleOwcsSelect}
 									value={owcsValue}
 									highlight={pathname === OWCS_PATHNAME}
-									showNew
 									prefetchRoute={OWCS_PATHNAME}
 									getHref={(dataset) => `${OWCS_PATHNAME}?season=${dataset.slice('owcs-'.length)}`}>
 									OWCS
@@ -206,12 +205,13 @@ export function Navbar() {
 									value={pathname === STATISTICS_GLOBAL_PATHNAME ? 'global' : pathname === STATISTICS_PATHNAME ? 'overview' : ''}
 									highlight={pathname.startsWith(STATISTICS_PATHNAME)}
 									prefetchRoute={STATISTICS_PATHNAME}
+									isNew
 									className="hidden navbar-hidden:flex w-full">
 									Statistics
 								</NavSelect>
 							</NavigationMenuList>
 						</NavigationMenu>
-						<NavButton href={HISTORY_PATHNAME} highlight={pathname === HISTORY_PATHNAME} className="hidden navbar-hidden:flex h-full py-0 px-4">
+						<NavButton href={HISTORY_PATHNAME} isNew highlight={pathname === HISTORY_PATHNAME} className="hidden navbar-hidden:flex h-full py-0 px-4">
 							History
 						</NavButton>
 					</div>
@@ -303,7 +303,7 @@ function NavSelect({
 	menuContent,
 	label,
 	prefetchRoute,
-	showNew = false,
+	isNew = false,
 	getHref,
 }: {
 	children: React.ReactNode;
@@ -316,7 +316,7 @@ function NavSelect({
 	className?: string;
 	menuContent?: ReactNode;
 	prefetchRoute?: string;
-	showNew?: boolean;
+	isNew?: boolean;
 	getHref?: (dataset: string) => string;
 }) {
 	const router = useRouter();
@@ -339,7 +339,7 @@ function NavSelect({
 				style={{ transform: `skewX(${!isRightSkewed ? '-' : ''}12deg)` }}>
 				<span className="relative" style={{ display: 'inline-block', transform: `skewX(${isRightSkewed ? '-' : ''}12deg)` }}>
 					{children}
-					{showNew && <span className="absolute -top-2.5 -right-3 text-[9px] font-bold text-primary-foreground leading-none tracking-normal">New</span>}
+					{isNew && <span className="absolute -top-2.5 -right-3 text-[9px] font-bold text-primary-foreground leading-none tracking-normal">New</span>}
 				</span>
 			</NavigationMenuTrigger>
 			{menuContent ? (
@@ -386,10 +386,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 	isRightSkewed?: boolean;
 	href?: string;
 	isExternal?: boolean;
-	showNew?: boolean;
+	isNew?: boolean;
 }
 
-function NavButton({ children, highlight = false, isRightSkewed = false, className, href, isExternal: external, showNew = false, ...props }: ButtonProps) {
+function NavButton({ children, highlight = false, isRightSkewed = false, className, href, isExternal: external, isNew = false, ...props }: ButtonProps) {
 	const buttonClass = cn(
 		`relative focus-visible:ring-offset-0 uppercase rounded-none px-4 py-6 text-sm font-semibold tracking-wide transition-colors font-owl
         ${highlight ? 'bg-primary-foreground hover:bg-primary-foreground hover:text-white text-white' : 'text-foreground dark:hover:text-cyan-400 hover:text-cyan-500'}`,
@@ -398,7 +398,7 @@ function NavButton({ children, highlight = false, isRightSkewed = false, classNa
 	const inner = (
 		<span className="relative" style={{ display: 'inline-block', transform: `skewX(${isRightSkewed ? '-' : ''}12deg)` }}>
 			{children}
-			{showNew && <span className="absolute -top-2.5 -right-3 text-[9px] font-bold text-primary-foreground leading-none tracking-normal">New</span>}
+			{isNew && <span className="absolute -top-2.5 -right-3 text-[9px] font-bold text-primary-foreground leading-none tracking-normal">New</span>}
 		</span>
 	);
 
