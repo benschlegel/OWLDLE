@@ -2,10 +2,11 @@
 
 import { ChartColumnIcon, CookieIcon, Info, InfoIcon, KeyboardIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Marker, MarkerContent } from '@/components/ui/marker';
 import { TIMEFRAME_PRESETS } from '@/components/statistics/TimeframeSelect';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Marker, MarkerContent } from '@/components/ui/marker';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const infoHotkey = 'i';
 
@@ -28,6 +29,7 @@ const timeframeHotkeys = TIMEFRAME_PRESETS.map((t) => ({ keys: t.key, descriptio
 
 export function StatisticsInfoDialog() {
 	const [open, setOpen] = useState(false);
+	const isMobile = useIsMobile();
 
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -74,38 +76,7 @@ export function StatisticsInfoDialog() {
 							game count, which updates live).
 						</li>
 						<li>Charts can be viewed using the expand button to see it with more space and additional info. Some charts have additional controls.</li>
-						<div className="flex gap-2 items-center first:mt-0 scroll-m-20 border-b pb-2 sm:text-xl text-lg font-semibold tracking-tight">
-							<KeyboardIcon className="opacity-90" />
-							<h2 className="font-owl text-foreground">Hotkeys</h2>
-						</div>
-						<li>
-							Hotkeys can be used to control data about the statistics. The following ones are available:
-							<br />
-							<Marker variant="separator">
-								<MarkerContent>Timeframe</MarkerContent>
-							</Marker>
-							{timeframeHotkeys.map(({ keys, description }) => (
-								<HotkeyLabels description={description} keys={keys} key={keys} />
-							))}
-							<Marker variant="separator">
-								<MarkerContent>Modes</MarkerContent>
-							</Marker>
-							{modeHotkeys.map(({ keys, description }) => (
-								<HotkeyLabels description={description} keys={keys} key={keys} />
-							))}
-							<Marker variant="separator">
-								<MarkerContent>Grouping</MarkerContent>
-							</Marker>
-							{groupingHotkeys.map(({ keys, description }) => (
-								<HotkeyLabels description={description} keys={keys} key={keys} />
-							))}
-							<Marker variant="separator">
-								<MarkerContent>General</MarkerContent>
-							</Marker>
-							{generalHotkeys.map(({ keys, description }) => (
-								<HotkeyLabels description={description} keys={keys} key={keys} />
-							))}
-						</li>
+						{!isMobile && <HotkeySection />}
 					</ul>
 				</DialogContent>
 			</Dialog>
@@ -126,5 +97,44 @@ function HotkeyLabels({ keys, description }: HotkeyProps) {
 			</kbd>
 			<p className="opacity-90 tracking-tight">{description}</p>
 		</div>
+	);
+}
+
+function HotkeySection() {
+	return (
+		<>
+			<div className="flex gap-2 items-center first:mt-0 scroll-m-20 border-b pb-2 sm:text-xl text-lg font-semibold tracking-tight">
+				<KeyboardIcon className="opacity-90" />
+				<h2 className="font-owl text-foreground">Hotkeys</h2>
+			</div>
+			<li>
+				Hotkeys can be used to control data about the statistics. The following ones are available:
+				<br />
+				<Marker variant="separator">
+					<MarkerContent>Timeframe</MarkerContent>
+				</Marker>
+				{timeframeHotkeys.map(({ keys, description }) => (
+					<HotkeyLabels description={description} keys={keys} key={keys} />
+				))}
+				<Marker variant="separator">
+					<MarkerContent>Modes</MarkerContent>
+				</Marker>
+				{modeHotkeys.map(({ keys, description }) => (
+					<HotkeyLabels description={description} keys={keys} key={keys} />
+				))}
+				<Marker variant="separator">
+					<MarkerContent>Grouping</MarkerContent>
+				</Marker>
+				{groupingHotkeys.map(({ keys, description }) => (
+					<HotkeyLabels description={description} keys={keys} key={keys} />
+				))}
+				<Marker variant="separator">
+					<MarkerContent>General</MarkerContent>
+				</Marker>
+				{generalHotkeys.map(({ keys, description }) => (
+					<HotkeyLabels description={description} keys={keys} key={keys} />
+				))}
+			</li>
+		</>
 	);
 }
