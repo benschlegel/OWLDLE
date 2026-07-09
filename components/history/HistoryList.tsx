@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { ChevronRightIcon } from 'lucide-react';
+import { useRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Marker, MarkerContent } from '@/components/ui/marker';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,7 +23,12 @@ function HistoryRow({
 	showStage,
 	showPlayed,
 	onSelect,
-}: { entry: HistoryEntry; showStage: boolean; showPlayed: boolean; onSelect: (entry: HistoryEntry) => void }) {
+}: {
+	entry: HistoryEntry;
+	showStage: boolean;
+	showPlayed: boolean;
+	onSelect: (entry: HistoryEntry) => void;
+}) {
 	let value: string;
 	if (entry.played === 0) value = 'No games';
 	else if (showPlayed) value = `${entry.played.toLocaleString()} games`;
@@ -40,7 +46,11 @@ function HistoryRow({
 					{showStage ? ` · ${entry.stageLabel}` : ''}
 				</span>
 			</div>
-			<span className="shrink-0 text-sm font-owl text-primary-foreground">{value}</span>
+			<div className="flex flex-row gap-2 items-center">
+				<span className="shrink-0 text-sm font-owl text-primary-foreground">{value}</span>
+
+				<ChevronRightIcon className="size-4.5 opacity-70" />
+			</div>
 		</button>
 	);
 }
