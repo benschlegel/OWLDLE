@@ -1,21 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, XAxis, YAxis } from 'recharts';
+import { ChartCard, type DonutSlice, GuessDonut, rampStop } from '@/components/statistics/StatCharts';
+import { Button } from '@/components/ui/button';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Marker, MarkerContent } from '@/components/ui/marker';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { ChartCard, type DonutSlice, GuessDonut, rampStop } from '@/components/statistics/StatCharts';
+import { STATISTICS_GLOBAL_PATHNAME } from '@/data/datasets';
 import { useChartDialog } from '@/hooks/use-chart-dialog';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useMobileTooltip } from '@/hooks/use-mobile-tooltip';
 import { useOverview } from '@/hooks/use-overview';
 import type { OverviewMode, OverviewResponse } from '@/types/statistics';
-import { Marker, MarkerContent } from '@/components/ui/marker';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { STATISTICS_GLOBAL_PATHNAME } from '@/data/datasets';
-import { ArrowRight } from 'lucide-react';
 
 const ACCENT = 'var(--primary-foreground)';
 const MODE_LABELS: Record<OverviewMode, string> = { owl: 'Overwatch League', owcs: 'Champion Series' };
@@ -69,7 +69,7 @@ function DatasetDonutCard({ data, total }: { data: OverviewResponse['byDataset']
 				</div>
 			</div>
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-2xl" aria-describedby="Games by Mode chart">
+				<DialogContent className="sm:max-w-2xl" aria-describedby="Games by Mode chart" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Games by Mode</DialogTitle>
 					</DialogHeader>
@@ -139,7 +139,7 @@ function GamesByWeekdayCard({ data }: { data: OverviewResponse['byWeekday'] }) {
 				<div className="flex min-h-64 flex-1">{body('w-full')}</div>
 			</div>
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-3xl" aria-describedby="Games by day of week">
+				<DialogContent className="sm:max-w-3xl" aria-describedby="Games by day of week" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Games by Day of Week</DialogTitle>
 					</DialogHeader>
@@ -197,7 +197,7 @@ function GamesByHourCard({ data }: { data: OverviewResponse['byHour'] }) {
 			<p className="-mt-1 mb-2 text-xs text-muted-foreground">All times in UTC</p>
 			{body('h-64 w-full', 'ov-hour-fill')}
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-3xl" aria-describedby="Games by hour of day">
+				<DialogContent className="sm:max-w-3xl" aria-describedby="Games by hour of day" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Games by Hour of Day</DialogTitle>
 					</DialogHeader>
@@ -264,7 +264,7 @@ function RolesCard({ data }: { data: OverviewResponse['byRole'] }) {
 			</div>
 			{body('h-56 w-full')}
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-2xl" aria-describedby="Guessed-player roles">
+				<DialogContent className="sm:max-w-2xl" aria-describedby="Guessed-player roles" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Guessed-Player Roles</DialogTitle>
 					</DialogHeader>
@@ -314,7 +314,7 @@ function PerformanceByDatasetCard({ data }: { data: OverviewResponse['byDataset'
 			<p className="-mt-1 mb-2 text-xs text-muted-foreground">Win rate by season &amp; mode</p>
 			{body('h-64 w-full')}
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-2xl" aria-describedby="Performance by dataset">
+				<DialogContent className="sm:max-w-2xl" aria-describedby="Performance by dataset" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Performance by Dataset</DialogTitle>
 					</DialogHeader>
@@ -328,54 +328,69 @@ function PerformanceByDatasetCard({ data }: { data: OverviewResponse['byDataset'
 
 // Activity Heatmap
 
+/** GitHub-style contribution ramp: less to more legend, using the same accent + opacity scale as the cells. */
+const LEGEND_STOPS = [0, 0.25, 0.5, 0.75, 1];
+function HeatLegend({ cellOpacity, max }: { cellOpacity: (v: number) => number; max: number }) {
+	return (
+		<div className="mt-3 flex items-center gap-1 text-[0.65rem] text-muted-foreground">
+			<span className="mr-0.5">Less</span>
+			{LEGEND_STOPS.map((t) => (
+				<span key={t} className="h-3 w-3 rounded-[2px]" style={{ backgroundColor: ACCENT, opacity: cellOpacity(Math.round(t * max)) }} />
+			))}
+			<span className="ml-0.5">More</span>
+		</div>
+	);
+}
+
+/** A single heatmap cell with the colored, mobile-friendly tooltip (tap on touch, hover on desktop). */
+function HeatCell({ label, hour, value, opacity, cellClass }: { label: string; hour: number; value: number; opacity: number; cellClass: string }) {
+	const { open, setOpen, triggerRef, touchHandlers } = useMobileTooltip();
+	return (
+		<Tooltip open={open}>
+			<TooltipTrigger asChild>
+				<button
+					ref={triggerRef as React.RefObject<HTMLButtonElement>}
+					type="button"
+					className={`${cellClass} cursor-default rounded-[2px] focus-visible:outline-none`}
+					style={{ backgroundColor: ACCENT, opacity }}
+					onClick={() => setOpen(!open)}
+					onMouseEnter={() => setOpen(true)}
+					onMouseLeave={() => setOpen(false)}
+					onFocus={() => setOpen(true)}
+					onBlur={() => setOpen(false)}
+					aria-label={`${label} ${hour}:00 — ${num(value)} games`}
+					{...touchHandlers}
+				/>
+			</TooltipTrigger>
+			<TooltipContent side="top" className="border-0 text-xs text-white" style={{ backgroundColor: ACCENT }}>
+				<span className="font-medium">
+					{label} {hour}:00
+				</span>{' '}
+				— {num(value)} games
+			</TooltipContent>
+		</Tooltip>
+	);
+}
+
 function HeatRow({
 	label,
 	weekday,
 	byKey,
 	cellOpacity,
 	cellClass,
-	isMobile,
-	onTap,
 }: {
 	label: string;
 	weekday: number;
 	byKey: Map<string, number>;
 	cellOpacity: (v: number) => number;
 	cellClass: string;
-	isMobile: boolean;
-	onTap: (info: string) => void;
 }) {
 	return (
 		<>
 			<div className="flex items-center pr-1.5 text-[0.65rem] text-muted-foreground">{label}</div>
 			{HOURS.map((hour) => {
 				const v = byKey.get(`${weekday}-${hour}`) ?? 0;
-				const cell = (
-					<div
-						className={`${cellClass} rounded-[2px] cursor-default`}
-						style={{ backgroundColor: ACCENT, opacity: cellOpacity(v) }}
-						onClick={isMobile ? () => onTap(`${label} ${hour}:00 — ${num(v)} games`) : undefined}
-						onKeyDown={
-							isMobile
-								? (e) => {
-										if (e.key === 'Enter' || e.key === ' ') onTap(`${label} ${hour}:00 — ${num(v)} games`);
-									}
-								: undefined
-						}
-					/>
-				);
-				if (isMobile) return <div key={`${weekday}-${hour}`}>{cell}</div>;
-				return (
-					<Tooltip key={`${weekday}-${hour}`}>
-						<TooltipTrigger asChild>{cell}</TooltipTrigger>
-						<TooltipContent side="top" className="text-xs">
-							<span className="font-medium">
-								{label} {hour}:00
-							</span>{' '}
-							— {num(v)} games
-						</TooltipContent>
-					</Tooltip>
-				);
+				return <HeatCell key={`${weekday}-${hour}`} label={label} hour={hour} value={v} opacity={cellOpacity(v)} cellClass={cellClass} />;
 			})}
 		</>
 	);
@@ -384,7 +399,6 @@ function HeatRow({
 function ActivityHeatmapCard({ data }: { data: OverviewResponse['heatmap'] }) {
 	const { open, setOpen } = useChartDialog('ovHeatmap');
 	const isMobile = useIsMobile();
-	const [tapInfo, setTapInfo] = useState<string | null>(null);
 	const byKey = new Map(data.map((c) => [`${c.weekday}-${c.hour}`, c.played]));
 	const max = Math.max(1, ...data.map((c) => c.played));
 	const cellOpacity = (v: number) => (v <= 0 ? 0.04 : 0.12 + 0.88 * (v / max));
@@ -405,19 +419,9 @@ function ActivityHeatmapCard({ data }: { data: OverviewResponse['heatmap'] }) {
 						</div>
 					))}
 					{WEEKDAY_LABELS.map((label, wi) => (
-						<HeatRow
-							key={label}
-							label={label}
-							weekday={wi + 1}
-							byKey={byKey}
-							cellOpacity={cellOpacity}
-							cellClass={cell}
-							isMobile={isMobile}
-							onTap={setTapInfo}
-						/>
+						<HeatRow key={label} label={label} weekday={wi + 1} byKey={byKey} cellOpacity={cellOpacity} cellClass={cell} />
 					))}
 				</div>
-				{isMobile && tapInfo && <p className="mt-1.5 text-center text-xs text-muted-foreground">{tapInfo}</p>}
 			</div>
 		</TooltipProvider>
 	);
@@ -425,12 +429,14 @@ function ActivityHeatmapCard({ data }: { data: OverviewResponse['heatmap'] }) {
 		<ChartCard title="Activity Heatmap" open={open} setOpen={setOpen}>
 			<p className="-mt-1 mb-2 text-xs text-muted-foreground">Games by weekday &amp; hour (UTC), darker = busier</p>
 			<div className="overflow-x-auto">{grid(HEATMAP_SQUARE_CELLS ? 'aspect-square w-full' : 'h-5', true)}</div>
+			<HeatLegend cellOpacity={cellOpacity} max={max} />
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-4xl" aria-describedby="Activity heatmap">
+				<DialogContent className="sm:max-w-4xl" aria-describedby="Activity heatmap" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Activity Heatmap</DialogTitle>
 					</DialogHeader>
 					<div className="overflow-x-auto">{grid(HEATMAP_SQUARE_CELLS ? 'aspect-square w-full' : 'h-7', false)}</div>
+					<HeatLegend cellOpacity={cellOpacity} max={max} />
 				</DialogContent>
 			</Dialog>
 		</ChartCard>

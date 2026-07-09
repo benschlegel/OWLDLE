@@ -1,10 +1,11 @@
 'use client';
 
 import { Area, AreaChart, PolarAngleAxis, RadialBar, RadialBarChart, XAxis, YAxis } from 'recharts';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import type { PerDayParams } from '@/components/statistics/PerDayChart';
 import { rampStop } from '@/components/statistics/StatCharts';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { usePerDay } from '@/hooks/use-per-day';
 
 const ACCENT = 'var(--primary-foreground)';
@@ -29,6 +30,7 @@ function MiniTooltip({ active, payload, label }: { active?: boolean; payload?: {
  * average for the last ~8 days. Reuses the current-dataset per-day cache (same key as the chart).
  */
 export function AvgGuessesCard({ params, averageGuesses }: { params: PerDayParams; averageGuesses: number | null }) {
+	const isMobile = useIsMobile();
 	const { data } = usePerDay({ ...params, scope: 'current' });
 	const last = (data?.perDay ?? []).slice(-8).map((p) => ({ date: p.date, value: p.wins > 0 ? round1(p.winGuessSum / p.wins) : null }));
 
@@ -42,7 +44,9 @@ export function AvgGuessesCard({ params, averageGuesses }: { params: PerDayParam
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="flex flex-1 items-end p-0">
-				<ChartContainer config={{ value: { label: 'Avg Guesses', color: ACCENT } }} className="aspect-auto h-full min-h-14 w-full">
+				<ChartContainer
+					config={{ value: { label: 'Avg Guesses', color: ACCENT } }}
+					className={`aspect-auto h-full min-h-14 w-full ${isMobile ? '**:focus:outline-none!' : ''}`}>
 					<AreaChart accessibilityLayer data={last} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
 						<defs>
 							<linearGradient id="avg-card-fill" x1="0" y1="0" x2="0" y2="1">
@@ -83,6 +87,7 @@ function RadialTooltip({ active, payload }: { active?: boolean; payload?: { payl
  * 2nd/3rd bar-chart ramp colours. Each ring fills its real percentage (win rate fills win-rate %).
  */
 export function GamesRadialCard({ summary }: { summary: RadialSummary }) {
+	const isMobile = useIsMobile();
 	const wonShare = summary.gamesPlayed > 0 ? Math.round((summary.wins / summary.gamesPlayed) * 100) : 0;
 	// Array order is inner → outer: Games Played (inner) → Games Won → Win Rate (outer, accent).
 	const data: RadialDatum[] = [
@@ -113,8 +118,15 @@ export function GamesRadialCard({ summary }: { summary: RadialSummary }) {
 				</div>
 				<ChartContainer
 					config={{ played: { label: 'Games Played' }, won: { label: 'Games Won' }, winRate: { label: 'Win Rate' } }}
-					className="aspect-square h-40 w-40 shrink-0">
-					<RadialBarChart data={data} innerRadius="30%" outerRadius="100%" barCategoryGap={3} startAngle={90} endAngle={450} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+					className={`aspect-square h-40 w-40 shrink-0 ${isMobile ? '**:focus:outline-none!' : ''}`}>
+					<RadialBarChart
+						data={data}
+						innerRadius="30%"
+						outerRadius="100%"
+						barCategoryGap={3}
+						startAngle={90}
+						endAngle={450}
+						margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
 						<PolarAngleAxis type="number" domain={[0, 100]} dataKey="value" tick={false} />
 						<ChartTooltip cursor={false} content={<RadialTooltip />} />
 						<RadialBar dataKey="value" background cornerRadius={4} />

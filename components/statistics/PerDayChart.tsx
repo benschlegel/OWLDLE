@@ -2,15 +2,15 @@
 
 import { useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts';
+import { ChartCard, rampStop } from '@/components/statistics/StatCharts';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChartCard, rampStop } from '@/components/statistics/StatCharts';
+import { datasetInfo } from '@/data/datasets';
 import { type ChartKey, useChartDialog } from '@/hooks/use-chart-dialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { type DayBucket, type DayMetricKey, groupDayPoints, metricTotal, metricValue, usePerDay } from '@/hooks/use-per-day';
 import { cn } from '@/lib/utils';
-import { datasetInfo } from '@/data/datasets';
 import type { DayCounts, DayGrouping, DayScope, TimeframeRange } from '@/types/statistics';
 
 const ACCENT = 'var(--primary-foreground)';
@@ -402,6 +402,7 @@ export function TrendsOverTimeChart({ params, grouping, setGrouping, scope, setS
 				<DialogContent
 					className="w-[95vw] sm:max-w-6xl lg:max-w-400"
 					aria-describedby="Trends Over Time chart"
+					onOpenAutoFocus={(e) => e.preventDefault()}
 					headerActions={<div className="hidden items-center gap-2 sm:flex mr-2">{controls}</div>}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Trends Over Time</DialogTitle>
@@ -449,6 +450,7 @@ export function WinRatePerDayChart({ params, grouping, setGrouping, scope, setSc
 				<DialogContent
 					className="w-[95vw] sm:max-w-6xl lg:max-w-400"
 					aria-describedby="Win Rate Per Day chart"
+					onOpenAutoFocus={(e) => e.preventDefault()}
 					headerActions={<div className="hidden items-center gap-2 sm:flex mr-2">{controls}</div>}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Win Rate Per Day</DialogTitle>

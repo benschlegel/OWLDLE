@@ -204,7 +204,7 @@ function HorizontalBarChart({
 		const nameOutside = showNameOutside(d);
 		// Names sit beside short (lower-ranked) bars, so there's room to show them in full; only the
 		// (always-short) value is truncate-guarded.
-		const text = nameOutside ? d.label : truncate(fmtValue(d.value), rightMargin - 12) ?? fmtValue(d.value);
+		const text = nameOutside ? d.label : (truncate(fmtValue(d.value), rightMargin - 12) ?? fmtValue(d.value));
 		const accent = nameOutside && d.rank <= 3;
 		return (
 			<text
@@ -297,7 +297,7 @@ function BarChartCard({
 			/>
 
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-3xl" aria-describedby={`${title} chart`}>
+				<DialogContent className="sm:max-w-3xl" aria-describedby={`${title} chart`} onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">{title}</DialogTitle>
 					</DialogHeader>
@@ -419,7 +419,7 @@ export function GuessDonut({
 	const innerRadius = isMobile ? '42%' : '50%';
 	const outerRadius = isMobile ? '58%' : '70%';
 	return (
-		<ChartContainer config={guessDonutConfig} className={`mx-auto ${className}`}>
+		<ChartContainer config={guessDonutConfig} className={`mx-auto ${className} ${isMobile ? '**:focus:outline-none!' : ''}`}>
 			<PieChart margin={{ top: 12, right: 12, bottom: 12, left: 12 }}>
 				<ChartTooltip
 					cursor={false}
@@ -507,7 +507,7 @@ export function GuessDistributionChart({ data }: { data: GuessBucket[] }) {
 			</div>
 
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-2xl" aria-describedby="Guess Distribution chart">
+				<DialogContent className="sm:max-w-2xl" aria-describedby="Guess Distribution chart" onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">Guess Distribution</DialogTitle>
 					</DialogHeader>

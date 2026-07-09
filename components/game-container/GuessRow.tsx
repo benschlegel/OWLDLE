@@ -12,6 +12,7 @@ import { DatasetContext } from '@/context/DatasetContext';
 import { isOwcsDataset } from '@/data/datasets';
 import { getTeamLogo } from '@/data/teams/logos';
 import { atlanticPacificTeams } from '@/data/teams/teams';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { getCountryDisplayName, getRoleLabel } from '@/lib/client';
 import { cn } from '@/lib/utils';
 
@@ -103,6 +104,7 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInD
 
 	const isOwcs = isOwcsDataset(dataset.dataset);
 	const showAgeColumn = isOwcs && showAge;
+	const isMobile = useIsMobile();
 	// OWCS rows have one extra cell, shrink on mobile to fit
 	// const owcsCellSize = isOwcs ? `size-[${mobileOwcsCellSize}]` : undefined;
 	const owcsCellSize = isOwcs ? `size-[44px]` : undefined;
@@ -215,7 +217,13 @@ export default function GuessRow({ data, isDismissing, dismissDelay = 0, flipInD
 			{animateLayout ? (
 				// bg-secondary/rounded-sm make the wrapper itself look like an empty cell, so while it
 				// collapses (after the FlipCard unmounts) a grey cell shrinks smoothly
-				<div className="shrink-0 overflow-hidden rounded-sm bg-secondary" style={{ width: 'var(--age-w)', marginLeft: 'var(--age-ml)' }}>
+				<div
+					className="shrink-0 overflow-hidden rounded-sm bg-secondary"
+					style={{
+						width: 'var(--age-w)',
+						marginLeft: 'var(--age-ml)',
+						...(isMobile ? { transition: 'width 300ms ease-out, margin-left 300ms ease-out' } : {}),
+					}}>
 					{showAgeColumn && (
 						<FlipCard animationMode={animationMode} dismissDelay={dismissDelay} flipInDelay={flipInDelay}>
 							<AgeCell

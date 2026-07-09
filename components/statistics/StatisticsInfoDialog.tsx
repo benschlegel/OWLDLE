@@ -48,7 +48,10 @@ export function StatisticsInfoDialog() {
 				<Info className="size-4" />
 			</Button>
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="sm:max-w-xl sm:max-h-160 max-h-[80%] overflow-y-scroll" aria-describedby="About these statistics">
+				<DialogContent
+					className="sm:max-w-xl sm:max-h-160 max-h-[80%] overflow-y-scroll"
+					aria-describedby="About these statistics"
+					onOpenAutoFocus={(e) => e.preventDefault()}>
 					<DialogHeader>
 						<DialogTitle className="font-owl">
 							<div className="flex flex-row gap-2">

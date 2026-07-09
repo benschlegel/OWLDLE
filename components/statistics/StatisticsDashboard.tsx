@@ -105,7 +105,7 @@ export default function StatisticsDashboard() {
 	}, [setParams, closeChartDialog]);
 
 	return (
-		<div className="mx-auto w-full max-w-7xl px-4 py-6 flex flex-col gap-4">
+		<div className="mx-auto w-full max-w-7xl px-2 py-4 sm:px-4 flex flex-col gap-4">
 			<header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 				<div>
 					<h1 className="text-3xl font-owl text-primary-foreground">

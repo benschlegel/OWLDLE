@@ -1,26 +1,26 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { GlobalGamesCard } from '@/components/statistics/GlobalGamesCard';
 import { OverviewSection } from '@/components/statistics/OverviewCharts';
-import { defaultGrouping, TrendsOverTimeChart, type PerDayParams } from '@/components/statistics/PerDayChart';
+import { type PerDayParams, TrendsOverTimeChart } from '@/components/statistics/PerDayChart';
+import { Button } from '@/components/ui/button';
 import { Marker, MarkerContent } from '@/components/ui/marker';
 import { DEFAULT_DATASET_NAME, STATISTICS_PATHNAME } from '@/data/datasets';
 import type { DayGrouping, DayScope } from '@/types/statistics';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
 
 const perDayParams: PerDayParams = { dataset: DEFAULT_DATASET_NAME, range: 'all', from: null, to: null };
 
 export default function GlobalInsightsDashboard() {
 	const [scope, setScope] = useState<DayScope>('all');
 	const [groupingOverride, setGroupingOverride] = useState<DayGrouping | null>(null);
-	const grouping = groupingOverride ?? defaultGrouping(undefined, undefined);
+	const grouping = groupingOverride ?? 'weeks';
 	const perDayControls = { grouping, setGrouping: setGroupingOverride, scope, setScope };
 
 	return (
-		<div className="mx-auto w-full max-w-7xl px-4 py-6 flex flex-col gap-4">
+		<div className="mx-auto w-full max-w-7xl px-2 py-4 sm:px-4 flex flex-col gap-4">
 			{/* Live all-time count, shown on both statistics pages. dataset only feeds the all-modes
 			    histogram, so the default dataset is fine here (no selector on this page). */}
 			<GlobalGamesCard dataset={DEFAULT_DATASET_NAME} />
